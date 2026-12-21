@@ -1,0 +1,19 @@
+Pixel Card Game UI Kit - Free Sampler License
+
+Copyright (c) 2026 Haruko Pixel Works. All rights reserved except as granted here.
+
+You MAY:
+- Use these assets in commercial and non-commercial games and interactive
+  projects, on any platform, for as many of your own projects as you like.
+- Modify, recolour, crop or edit them to fit your project.
+- Show them in trailers, screenshots, store pages and marketing for a game
+  that uses them.
+No royalties are due. Credit ("Haruko Pixel Works") is appreciated but not required.
+
+You MAY NOT:
+- Resell, redistribute, share, sublicense or give away the assets themselves,
+  modified or unmodified, alone or as part of another asset pack, template,
+  sprite sheet or similar product.
+- Upload them to asset stores, file-sharing sites or public repositories
+  in a form that lets others extract and reuse them.
+- Claim the assets themselves as your own original work.
