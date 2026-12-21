@@ -7,6 +7,7 @@ public class EnemyShoot : MonoBehaviour
     public float firerate = 7f;
     public GameObject LaserPrefab;
     public Transform firePoint;
+    public EnemyLaserPool laserPool;
     void Start()
     {
         nextFireTime = Time.time;
@@ -21,20 +22,15 @@ public class EnemyShoot : MonoBehaviour
         }
     }
 
-  void Shoot()
+ void Shoot()
 {
-    if (LaserPrefab == null || firePoint == null)
-        return;
-    
+    if (laserPool == null || firePoint == null) return;
 
-    GameObject spawned = Instantiate(
-        LaserPrefab,
-        firePoint.position,
-        firePoint.rotation
-    );
+    GameObject laser = laserPool.GetLaser();
 
-    EnemyLaser laser = spawned.GetComponent<EnemyLaser>();
+    if (laser == null) return;
 
-    
+    laser.transform.position = firePoint.position;
+    laser.transform.rotation = firePoint.rotation;
 }
 }

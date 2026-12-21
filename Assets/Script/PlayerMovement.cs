@@ -44,16 +44,16 @@ public class PlayerMovement : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        if (isDead) return;
-
         currentHealth -= damage;
+        currentHealth = Mathf.Max(currentHealth, 0);
 
+        HealthText.text = currentHealth + " HP";
+    
         if (currentHealth <= 0)
-        {
-            isDead = true;
-            Die();
-        }
-        HealthText.text=currentHealth+"HP";
+            {
+                 isDead = true;
+                Die();
+            }
     }
 
 void Die()
