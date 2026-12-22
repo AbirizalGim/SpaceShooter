@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 7811928164196714286}
   - component: {fileID: 4710375525793760073}
   - component: {fileID: 3825860581208198536}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: LaserPink
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -156,7 +156,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.0011829436}
+  m_Offset: {x: -0.18746579, y: 0.5359787}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -166,7 +166,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.64, y: 1.7011449}
+  m_Size: {x: 0.2650684, y: 0.62682176}
   m_EdgeRadius: 0
 --- !u!114 &3825860581208198536
 MonoBehaviour:
@@ -193,7 +193,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7963623759781743588}
   - component: {fileID: 5011258532239563831}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: LVisuall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
