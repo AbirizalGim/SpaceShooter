@@ -1,18 +1,40 @@
-
 using UnityEngine;
 
 public class EnemyLaser : MonoBehaviour
 {
     private Rigidbody2D rb;
+    private EnemyLaserPool laserPool;
 
     public float speed = 5f;
     public int damage;
     public GameObject impactExplosionPrefab;
 
-    void Start()
+    private float timer;
+    private bool isReturning;
+
+    void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        Destroy(gameObject, 5f);
+    }
+
+    public void SetPool(EnemyLaserPool pool)
+    {
+        laserPool = pool;
+    }
+
+    void OnEnable()
+    {
+        timer = 0f;
+        isReturning = false;
+        rb.linearVelocity = Vector2.zero;
+    }
+
+    void Update()
+    {
+        timer += Time.deltaTime;
+
+        if (timer >= 5f)
+            ReturnToPool();
     }
 
     void FixedUpdate()
@@ -22,14 +44,15 @@ public class EnemyLaser : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        PlayerMovement player =
-            other.GetComponentInParent<PlayerMovement>();
+        if (isReturning) return;
 
-            if (other.CompareTag("Wall"))
-                {
-                    Destroy(gameObject);
-                     return;
-                }
+        if (other.CompareTag("Wall"))
+        {
+            ReturnToPool();
+            return;
+        }
+
+        PlayerMovement player = other.GetComponentInParent<PlayerMovement>();
 
         if (player == null) return;
 
@@ -38,10 +61,18 @@ public class EnemyLaser : MonoBehaviour
         player.TakeDamage(damage);
 
         if (impactExplosionPrefab != null)
-        {
-            Instantiate(impactExplosionPrefab,hitPosition,Quaternion.identity); 
-        }
+            Instantiate(impactExplosionPrefab, hitPosition, Quaternion.identity);
 
-        Destroy(gameObject);
+        ReturnToPool();
+    }
+
+    void ReturnToPool()
+    {
+        if (isReturning) return;
+
+        isReturning = true;
+        rb.linearVelocity = Vector2.zero;
+
+        laserPool.ReturnLaser(gameObject);
     }
 }

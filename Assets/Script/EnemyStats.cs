@@ -1,100 +1,125 @@
-using Unity.Mathematics;
+
 using UnityEngine;
 
 public class EnemyStats : MonoBehaviour
 {
+    [Header("Enemy Data")]
     public Enemy Data1;
-    public float moveSpeedEnemy=4f;
+    public float moveSpeedEnemy = 4f;
     public GameObject DeathExplosionPrefab;
+
+    [Header("Path")]
+    public Transform[] pathPoints;
+    public GameObject pathObject;
+
+    [Header("Wave")]
+    public int currentWave;
+
     private Rigidbody2D rb;
     private EnemySpawner spawner;
-   [SerializeField] private int currentHealth;
-    public int currentWave;
-    public Transform[] pathPoints;
-    private int targetPoint=0;
-    private int direction=1;
+
+    private int currentHealth;
+    private int targetPoint = 0;
+    private int direction = 1;
+
     private bool isDead;
+
     void Awake()
     {
-        rb=GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody2D>();
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is create
 
-    // Update is called once per frame
     void FixedUpdate()
+    {
+        EnemyMovement();
+    }
+void EnemyMovement()
 {
-    EnemyMovement();
-}   
- 
- public void TakeDamage(int damage)
-{
-    if (isDead) return;
-
-    currentHealth -= damage;
-
-    if (currentHealth <= 0)
-        Die();
-}
-    void EnemyMovement()
-{
-    if (rb == null || pathPoints == null || pathPoints.Length < 2)
+    if (isDead || rb == null)
         return;
 
-    targetPoint = Mathf.Clamp(targetPoint, 0, pathPoints.Length - 1);
+    if (pathPoints == null || pathPoints.Length < 2)
+        return;
 
     Vector2 target = pathPoints[targetPoint].position;
 
-    rb.linearVelocity = (target - rb.position).normalized * moveSpeedEnemy;
+    Vector2 newPosition = Vector2.MoveTowards(
+        rb.position,
+        target,
+        moveSpeedEnemy * Time.fixedDeltaTime
+    );
 
-    if (Vector2.Distance(rb.position, target) < 0.15f)
+    rb.MovePosition(newPosition);
+
+    if (Vector2.Distance(newPosition, target) <= 0.05f)
     {
-        targetPoint += direction;
+        rb.position = target;
 
         if (targetPoint >= pathPoints.Length - 1)
-        {
-            targetPoint = pathPoints.Length - 1;
             direction = -1;
-        }
         else if (targetPoint <= 0)
-        {
-            targetPoint = 0;
             direction = 1;
-        }
+
+        targetPoint += direction;
     }
 }
-  void Die()
-{
-    if (isDead) return;
 
-    isDead = true;
-
-    if (spawner != null)
+    public void Initialize(int wave, EnemySpawner owner)
     {
-        spawner.EnemyDied();
-    }
-    if(DeathExplosionPrefab != null)
+        spawner = owner;
+        currentWave = wave;
+
+        if (Data1 != null)
         {
-            Instantiate(DeathExplosionPrefab, transform.root.position, quaternion.identity);
+            currentHealth = Mathf.RoundToInt(
+                Data1.InitValue * (1 + 0.15f * currentWave)
+            );
+        }
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (isDead)
+            return;
+
+        currentHealth -= damage;
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    void Die()
+    {
+        if (isDead)
+            return;
+
+        isDead = true;
+
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
+
+        if (spawner != null)
+            spawner.EnemyDied();
+
+        if (DeathExplosionPrefab != null)
+        {
+            Instantiate(
+                DeathExplosionPrefab,
+                transform.position,
+                Quaternion.identity
+            );
         }
 
-    Destroy(transform.root.gameObject);
-    if(ScoreManager.instance !=null&&Data1 != null)
+        if (ScoreManager.instance != null && Data1 != null)
         {
             ScoreManager.instance.AddScore(Data1.SkorValue);
         }
-}
- public void Initialize(int wave, EnemySpawner owner)
-{
-    spawner = owner;
-    currentWave = wave;
 
-    if (Data1 == null)
-    {
-        return;
+        if (pathObject != null)
+            Destroy(pathObject);
+
+        Destroy(gameObject);
     }
-
-    currentHealth = Mathf.RoundToInt(
-        Data1.InitValue * (1 + 0.15f * currentWave)
-    );
-}
 }

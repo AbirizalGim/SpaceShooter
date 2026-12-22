@@ -184,7 +184,7 @@ MonoBehaviour:
   firePoint: {fileID: 2392001339210962746}
   LaserPrefab: {fileID: 4642797367142533349, guid: 9a925394a5c80984aa0a4893f2350cdd, type: 3}
   firerate: 1
-  Damage: 20
+  Damage: 50
   Health: 200
 --- !u!114 &8465290529913010233
 MonoBehaviour:
@@ -199,7 +199,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
+  HealthText: {fileID: 0}
   maxHealth: 200
+  DeathExplosionPrefab: {fileID: 0}
 --- !u!1 &8746332819995532980
 GameObject:
   m_ObjectHideFlags: 0

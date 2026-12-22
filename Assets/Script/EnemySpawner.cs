@@ -8,20 +8,20 @@ public class EnemySpawner : MonoBehaviour
     public WaveTransition waveTransition;
     public TMP_Text waveText;
 
-    private int currentWave = 0;
+    [Header("Laser Pool")]
+    public EnemyLaserPool[] laserPools;
 
-    public Transform[] pathPoint;
+    [Header("Enemy")]
     public GameObject[] enemyPrefab;
-    public Transform spawnPoint;
 
-    public int totalWaves = 5;
+    [Header("Path")]
+    public GameObject[] pathPrefabs;
 
+    [Header("Wave")]
     public float spawnDelay = 1f;
 
+    private int currentWave = 0;
     private int aliveEnemies;
-    private bool isSpawning;
-
-    private int[] enemyPerWave = { 3, 6, 9, 12, 15 };
 
     void Start()
     {
@@ -30,79 +30,120 @@ public class EnemySpawner : MonoBehaviour
 
     IEnumerator StartWave()
     {
-        while (currentWave < totalWaves)
+        while (true)
         {
-            isSpawning = true;
-
-            int waveIndex = currentWave;
             currentWave++;
-            waveText.text="Wave: "+currentWave;
-            PlayerShoot shooter=FindAnyObjectByType<PlayerShoot>();
-            if(currentWave>1 && shooter != null)
-            {
+
+            waveText.text = "Wave: " + currentWave;
+
+            // Satu Path random untuk seluruh enemy dalam wave
+            int selectedPath = Random.Range(0, pathPrefabs.Length);
+
+            PlayerShoot shooter = FindAnyObjectByType<PlayerShoot>();
+
+            if (currentWave > 1 && shooter != null)
                 shooter.NambahDamage();
-            }
 
             PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
 
             if (currentWave > 1 && player != null)
-                {
-                    player.AddHealthPerWave();
-                }
+                player.AddHealthPerWave();
 
-            ScoreManager.instance.UpdateBestWave(currentWave);
+            if (ScoreManager.instance != null)
+                ScoreManager.instance.UpdateBestWave(currentWave);
 
-            int enemyCount = enemyPerWave[waveIndex];
+            int enemyCount = Random.Range(3, 9) + currentWave;
 
             for (int i = 0; i < enemyCount; i++)
             {
-                SpawnEnemy();
-
+                SpawnEnemy(selectedPath);
                 yield return new WaitForSeconds(spawnDelay);
             }
 
-            isSpawning = false;
-
-            // Tunggu semua musuh mati
             while (aliveEnemies > 0)
-            {
                 yield return null;
-            }
 
-            if (currentWave < totalWaves)
-            {
-                yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(1.5f);
 
-                // Animasi dan countdown
-                yield return StartCoroutine(
-                   waveTransition.PlayTransition(currentWave + 1)
-                );
-            }
+            yield return StartCoroutine(
+                waveTransition.PlayTransition(currentWave + 1)
+            );
         }
-
-        // Semua wave selesai
-        Debug.Log("ALL WAVES COMPLETED!");
     }
 
-    void SpawnEnemy()
+    void SpawnEnemy(int selectedPath)
     {
-        int randomEnemy = Random.Range(0, enemyPrefab.Length);
+        if (enemyPrefab.Length == 0 || pathPrefabs.Length == 0)
+            return;
 
-        GameObject enemy = Instantiate(
-            enemyPrefab[randomEnemy],
-            spawnPoint.position,
-            spawnPoint.rotation
+        int randomEnemy;
+
+        // Wave 1-2: Drone
+        if (currentWave < 3)
+        {
+            randomEnemy = 0;
+        }
+        // Wave 3-5: Drone dan Shooter
+        else if (currentWave < 6)
+        {
+            randomEnemy = Random.Range(0, 2);
+        }
+        // Wave 6+: semua enemy
+        else
+        {
+            randomEnemy = Random.Range(0, enemyPrefab.Length);
+        }
+
+        // Membuat Path
+        GameObject pathObject = Instantiate(
+            pathPrefabs[selectedPath],
+            Vector3.zero,
+            Quaternion.identity
         );
 
+        Transform[] selectedPoints =
+            new Transform[pathObject.transform.childCount];
+
+        for (int i = 0; i < selectedPoints.Length; i++)
+        {
+            selectedPoints[i] = pathObject.transform.GetChild(i);
+        }
+
+        if (selectedPoints.Length < 2)
+        {
+            Destroy(pathObject);
+            return;
+        }
+
+        // Spawn enemy tepat di Point 0
+        GameObject enemy = Instantiate(
+            enemyPrefab[randomEnemy],
+            selectedPoints[0].position,
+            Quaternion.identity
+        );
+
+        // Menghubungkan laser pool
+        EnemyShoot enemyShooter = enemy.GetComponent<EnemyShoot>();
+
+        if (enemyShooter != null &&
+            randomEnemy < laserPools.Length &&
+            laserPools[randomEnemy] != null)
+        {
+            enemyShooter.laserPool = laserPools[randomEnemy];
+        }
+
+        // Menghubungkan path ke enemy
         EnemyStats stats = enemy.GetComponent<EnemyStats>();
 
         if (stats == null)
         {
             Destroy(enemy);
+            Destroy(pathObject);
             return;
         }
 
-        stats.pathPoints = pathPoint;
+        stats.pathPoints = selectedPoints;
+        stats.pathObject = pathObject;
         stats.Initialize(currentWave, this);
 
         aliveEnemies++;

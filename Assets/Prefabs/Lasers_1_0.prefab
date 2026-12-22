@@ -181,7 +181,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abb100f99ca0e9548adb20aa599847fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Laser
-  damage: 20
+  damage: 50
   speed: 13
   impactExplosionPrefab: {fileID: 8512009878622723483, guid: e691739fcdfb80943a8cbbf19fb97d06, type: 3}
 --- !u!82 &923945007735950008

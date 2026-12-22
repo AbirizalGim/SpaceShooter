@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21f799a6fed5b59419b5a3fdd65e4211, type: 3}
   m_Name: Enemy2
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  InitValue: 150
+  InitValue: 170
   HealthEnemy: 0
   EnemyDamage: 30
-  SkorValue: 15
+  SkorValue: 30
