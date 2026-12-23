@@ -5,10 +5,9 @@ using UnityEngine;
 public class UpgradeData : ScriptableObject
 {
     public string upgradeName;
-    public Sprite icon;
+    public Sprite cardImage;
 
     [TextArea(2, 4)]
-    public string description;
 
     public int maxLevel = 10;
 }

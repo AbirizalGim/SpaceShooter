@@ -2,47 +2,70 @@ using UnityEngine;
 
 public class PlayerShoot : MonoBehaviour
 {
+    [Header("Shooting")]
     public Transform firePoint;
-    private float nextFireTime;
     public GameObject LaserPrefab;
-    public float firerate=0.1f;
-    public int Damage;
-    public int Health;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    public float firerate = 0.1f;
+    private float baseFireRate = 0.1f;
+    private float nextFireTime;
+
+    [Header("Damage")]
+    public int Damage = 20;
+    private int baseDamage = 20;
+    public UpgradeData damageUpgrade;
+
+    [Header("Fire Rate Upgrade")]
+    public UpgradeData fireRateUpgrade;
+
+    [Header("Upgrade Manager")]
+    public UpgradeManager upgradeManager;
+
     void Start()
     {
-        nextFireTime=Time.time+firerate;
-        nextFireTime=0f;
+        UpdateDamage();
+        UpdateFireRate();
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (Time.time >= nextFireTime)
         {
             Shoot();
         }
-        
-    }
-void Shoot()
-{
-    GameObject laser = Instantiate(
-        LaserPrefab,
-        firePoint.position,
-        firePoint.rotation
-    );
-
-    Laser laserScript = laser.GetComponent<Laser>();
-
-    if (laserScript != null)
-    {
-        laserScript.damage = Damage;
     }
 
-    nextFireTime = Time.time + firerate;
-}
-public void NambahDamage()
+    void Shoot()
     {
-        Damage+=5;
+        GameObject laser = Instantiate(
+            LaserPrefab,
+            firePoint.position,
+            firePoint.rotation
+        );
+
+        Laser laserScript = laser.GetComponent<Laser>();
+
+        if (laserScript != null)
+        {
+            laserScript.damage = Damage;
+        }
+
+        nextFireTime = Time.time + firerate;
+    }
+
+    public void UpdateDamage()
+    {
+        int level = upgradeManager.GetUpgradeLevel(damageUpgrade);
+
+        Damage = Mathf.RoundToInt(
+            baseDamage * (1f + 0.2f * level)
+        );
+    }
+
+    public void UpdateFireRate()
+    {
+        int level = upgradeManager.GetUpgradeLevel(fireRateUpgrade);
+
+        firerate = baseFireRate / (1f + 0.02f * level);
     }
 }

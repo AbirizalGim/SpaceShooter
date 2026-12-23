@@ -184,8 +184,10 @@ MonoBehaviour:
   firePoint: {fileID: 2392001339210962746}
   LaserPrefab: {fileID: 4642797367142533349, guid: 9a925394a5c80984aa0a4893f2350cdd, type: 3}
   firerate: 1
-  Damage: 50
+  Damage: 20
   Health: 200
+  damageUpgrade: {fileID: 0}
+  upgradeManager: {fileID: 0}
 --- !u!114 &8465290529913010233
 MonoBehaviour:
   m_ObjectHideFlags: 0

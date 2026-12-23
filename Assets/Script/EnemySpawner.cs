@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -6,9 +5,11 @@ using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
+    public UpgradeManager upgradeManager;
     public WaveTransition waveTransition;
     public TMP_Text waveText;
     public DifficultConfig difficultConfig;
+    public UpgradeUI upgradeUI;
 
     [Header("Laser Pool")]
     public EnemyLaserPool[] laserPools;
@@ -39,11 +40,6 @@ public class EnemySpawner : MonoBehaviour
 
             waveText.text = "Wave: " + currentWave;
 
-            PlayerShoot shooter = FindAnyObjectByType<PlayerShoot>();
-
-            if (currentWave > 1 && shooter != null)
-                shooter.NambahDamage();
-
             PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
 
             if (currentWave > 1 && player != null)
@@ -59,7 +55,6 @@ public class EnemySpawner : MonoBehaviour
             else
                 enemyCount = Random.Range(6, 11);
 
-            // Jumlah grup path
             int pathGroupCount = 1;
 
             if (currentWave >= 11)
@@ -71,7 +66,6 @@ public class EnemySpawner : MonoBehaviour
                 pathGroupCount, pathPrefabs.Length
             );
 
-            // Pilih path tanpa pengulangan
             List<int> availablePaths = new List<int>();
 
             for (int i = 0; i < pathPrefabs.Length; i++)
@@ -86,7 +80,9 @@ public class EnemySpawner : MonoBehaviour
                 );
 
                 int selectedPath = availablePaths[randomIndex];
+
                 Debug.Log($"Wave {currentWave} | Grup Path {group + 1} | Path: {pathPrefabs[selectedPath].name}");
+
                 availablePaths.RemoveAt(randomIndex);
 
                 int enemiesInGroup = Mathf.CeilToInt(
@@ -98,12 +94,10 @@ public class EnemySpawner : MonoBehaviour
                 {
                     int randomEnemy;
 
-                    // Wave 1-2: Drone
                     if (currentWave < 3)
                     {
                         randomEnemy = 0;
                     }
-                    // Wave 3-5: Drone dan Shooter wajib muncul
                     else if (currentWave < 6)
                     {
                         if (spawnedCount == 0)
@@ -113,7 +107,6 @@ public class EnemySpawner : MonoBehaviour
                         else
                             randomEnemy = Random.Range(0, 2);
                     }
-                    // Wave 6+: tanpa Drone
                     else
                     {
                         randomEnemy = Random.Range(
@@ -128,17 +121,18 @@ public class EnemySpawner : MonoBehaviour
                     yield return new WaitForSeconds(spawnDelay);
                 }
 
-             if (group < pathGroupCount - 1)
-                {
-                    Debug.Log("Mulai jeda 5 detik...");
+                if (group < pathGroupCount - 1)
                     yield return new WaitForSeconds(pathGroupDelay);
-                    Debug.Log("Jeda 5 detik selesai!");
-                }
             }
 
-            // Tunggu semua enemy mati
             while (aliveEnemies > 0)
                 yield return null;
+
+            upgradeUI.ShowUpgrades();
+
+            yield return new WaitUntil(
+                () => !upgradeUI.upgradePanel.activeSelf
+            );
 
             yield return new WaitForSeconds(1.5f);
 
@@ -150,12 +144,10 @@ public class EnemySpawner : MonoBehaviour
 
     void SpawnEnemy(int randomEnemy, int selectedPath)
     {
-        if (enemyPrefab.Length == 0 ||
-            pathPrefabs.Length == 0)
+        if (enemyPrefab.Length == 0 || pathPrefabs.Length == 0)
             return;
 
-        if (randomEnemy < 0 ||
-            randomEnemy >= enemyPrefab.Length)
+        if (randomEnemy < 0 || randomEnemy >= enemyPrefab.Length)
             return;
 
         GameObject pathObject = Instantiate(
@@ -182,7 +174,6 @@ public class EnemySpawner : MonoBehaviour
             Quaternion.identity
         );
 
-        // Laser Pool
         EnemyShoot enemyShooter =
             enemy.GetComponent<EnemyShoot>();
 
@@ -190,11 +181,9 @@ public class EnemySpawner : MonoBehaviour
             randomEnemy < laserPools.Length &&
             laserPools[randomEnemy] != null)
         {
-            enemyShooter.laserPool =
-                laserPools[randomEnemy];
+            enemyShooter.laserPool = laserPools[randomEnemy];
         }
 
-        // Enemy Stats
         EnemyStats stats = enemy.GetComponent<EnemyStats>();
 
         if (stats == null)
