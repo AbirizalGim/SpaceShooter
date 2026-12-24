@@ -6,12 +6,32 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement")]
     public float moveSpeed = 5f;
     private float baseMoveSpeed = 5f;
-
     public UpgradeData movementUpgrade;
-    public UpgradeManager upgradeManager;
 
-    private Rigidbody2D rb;
-    private Vector2 movement;
+    [Header("Upgrade Manager")]
+    public UpgradeManager upgradeManager;
+    public UpgradeData armorUpgrade;
+    public UpgradeData invincibilityUpgrade;
+
+    [Header("Shield")]
+    public GameObject shieldObject;
+    private Animator shieldAnimator;
+    private SpriteRenderer shieldSprite;
+    private SpriteRenderer playerSprite;
+
+    [Header("Invincibility")]
+    public float baseInvincibleDuration = 1.5f;
+    public float baseCooldown = 30f;
+
+    private float invincibleTimer;
+    private float cooldownTimer;
+    private bool isInvincible;
+    private bool hasInvincibilityUpgrade;
+
+    [Header("Blink")]
+    public float blinkInterval = 0.1f;
+    private float blinkTimer;
+    private bool spriteVisible = true;
 
     [Header("Health")]
     public TMP_Text HealthText;
@@ -20,6 +40,8 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Input")]
     private PlayerControls controls;
+    private Rigidbody2D rb;
+    private Vector2 movement;
     private bool isDead;
 
     [Header("Death")]
@@ -33,11 +55,18 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        playerSprite = GetComponent<SpriteRenderer>();
+
+        shieldAnimator = shieldObject.GetComponent<Animator>();
+        shieldSprite = shieldObject.GetComponent<SpriteRenderer>();
+
+        shieldObject.SetActive(false);
 
         currentHealth = maxHealth;
         HealthText.text = currentHealth + " HP";
 
         UpdateMoveSpeed();
+        UpdateInvincibility();
     }
 
     void Update()
@@ -45,6 +74,9 @@ public class PlayerMovement : MonoBehaviour
         if (isDead) return;
 
         movement = controls.Player.Move.ReadValue<Vector2>().normalized;
+
+        HandleInvincibility();
+        HandleBlink();
     }
 
     void FixedUpdate()
@@ -54,19 +86,52 @@ public class PlayerMovement : MonoBehaviour
         rb.linearVelocity = movement * moveSpeed;
     }
 
+    // MOVEMENT SPEED
     public void UpdateMoveSpeed()
     {
         int level = upgradeManager.GetUpgradeLevel(movementUpgrade);
 
         moveSpeed = baseMoveSpeed * (1f + 0.05f * level);
+
+        Debug.Log($"Movement Level: {level} | Speed: {moveSpeed}");
     }
 
+    // ARMOR DAN DAMAGE
     public void TakeDamage(int damage)
     {
-        currentHealth -= damage;
-        currentHealth = Mathf.Max(currentHealth, 0);
+        if (isDead) return;
 
+        // Sedang dalam efek kebal
+        if (isInvincible)
+        {
+            Debug.Log("Player kebal! Damage diabaikan.");
+            return;
+        }
+
+        // Kebal siap digunakan setelah upgrade diperoleh
+        if (hasInvincibilityUpgrade && cooldownTimer <= 0f)
+        {
+            ActivateInvincibility();
+            Debug.Log("Serangan memicu Invincibility!");
+            return;
+        }
+
+        // Damage normal dengan pengurangan Armor
+        int level = upgradeManager.GetUpgradeLevel(armorUpgrade);
+
+        float reduction = level * 0.01f;
+
+        int finalDamage = Mathf.Max(
+            1,
+            Mathf.RoundToInt(damage * (1f - reduction))
+        );
+
+        currentHealth = Mathf.Max(0, currentHealth - finalDamage);
         HealthText.text = currentHealth + " HP";
+
+        Debug.Log($"Armor Level: {level}");
+        Debug.Log($"Damage Awal: {damage}");
+        Debug.Log($"Damage Akhir: {finalDamage}");
 
         if (currentHealth <= 0)
         {
@@ -75,6 +140,117 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    // INVINCIBILITY UPGRADE
+    public void UpdateInvincibility()
+    {
+        int level = upgradeManager.GetUpgradeLevel(invincibilityUpgrade);
+
+        hasInvincibilityUpgrade = level > 0;
+
+        baseInvincibleDuration = 1.5f + (level * 0.5f);
+        baseCooldown = Mathf.Max(1f, 30f - (level * 0.5f));
+
+        // Shield hanya menyala jika tidak sedang cooldown
+        shieldObject.SetActive(
+            hasInvincibilityUpgrade &&
+            !isInvincible &&
+            cooldownTimer <= 0f
+        );
+
+        if (shieldObject.activeSelf)
+        {
+            shieldAnimator.Play("IdleShield", 0, 0f);
+        }
+
+        Debug.Log(
+            $"Invincibility Level: {level} | " +
+            $"Duration: {baseInvincibleDuration} | " +
+            $"Cooldown: {baseCooldown}"
+        );
+    }
+
+    // AKTIFKAN EFEK KEBAL
+    void ActivateInvincibility()
+    {
+        isInvincible = true;
+        invincibleTimer = baseInvincibleDuration;
+
+        shieldObject.SetActive(true);
+        shieldAnimator.SetTrigger("Hit");
+
+        ResetBlink();
+
+        Debug.Log("INVINCIBILITY AKTIF");
+    }
+
+    // TIMER KEBAL DAN COOLDOWN
+    void HandleInvincibility()
+    {
+        if (!hasInvincibilityUpgrade) return;
+
+        // Menghitung durasi kebal
+        if (isInvincible)
+        {
+            invincibleTimer -= Time.deltaTime;
+
+            if (invincibleTimer <= 0f)
+            {
+                isInvincible = false;
+                cooldownTimer = baseCooldown;
+
+                // Shield mati selama cooldown
+                shieldObject.SetActive(false);
+
+                ResetBlink();
+
+                Debug.Log("Invincibility selesai. Cooldown dimulai.");
+            }
+        }
+        // Menghitung cooldown
+        else if (cooldownTimer > 0f)
+        {
+            cooldownTimer -= Time.deltaTime;
+
+            if (cooldownTimer <= 0f)
+            {
+                cooldownTimer = 0f;
+
+                // Shield menyala kembali setelah cooldown
+                shieldObject.SetActive(true);
+                shieldAnimator.Play("IdleShield", 0, 0f);
+
+                Debug.Log("Cooldown selesai. Shield siap digunakan.");
+            }
+        }
+    }
+
+    // BLINK EFFECT
+    void HandleBlink()
+    {
+        if (!isInvincible) return;
+
+        blinkTimer += Time.deltaTime;
+
+        if (blinkTimer >= blinkInterval)
+        {
+            blinkTimer = 0f;
+            spriteVisible = !spriteVisible;
+
+            playerSprite.enabled = spriteVisible;
+            shieldSprite.enabled = spriteVisible;
+        }
+    }
+
+    void ResetBlink()
+    {
+        spriteVisible = true;
+        blinkTimer = 0f;
+
+        playerSprite.enabled = true;
+        shieldSprite.enabled = true;
+    }
+
+    // DEATH
     void Die()
     {
         rb.linearVelocity = Vector2.zero;
@@ -89,10 +265,10 @@ public class PlayerMovement : MonoBehaviour
         }
 
         ScoreManager.instance.EndGame(false);
-
         gameObject.SetActive(false);
     }
 
+    // INPUT
     void OnEnable()
     {
         controls.Enable();
@@ -103,6 +279,7 @@ public class PlayerMovement : MonoBehaviour
         controls.Disable();
     }
 
+    // HEALTH PER WAVE
     public void AddHealthPerWave()
     {
         currentHealth += 15;

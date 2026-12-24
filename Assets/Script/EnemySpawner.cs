@@ -24,7 +24,7 @@ public class EnemySpawner : MonoBehaviour
     public float spawnDelay = 1f;
     public float pathGroupDelay = 5f;
 
-    private int currentWave = 0;
+    private int currentWave = 6;
     private int aliveEnemies;
 
     void Start()

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using TMPro;
 
@@ -25,8 +24,8 @@ public class ScoreManager : MonoBehaviour
     public TMP_Text YouWinInt;
     public TMP_Text YouWinBestScore;
 
-    [Header("Other UI")]
-    public GameObject gameplayScoreUI;
+    [Header("Gameplay UI")]
+    public GameObject gameplayUI;
 
     void Awake()
     {
@@ -57,6 +56,8 @@ public class ScoreManager : MonoBehaviour
 
     public void UpdateBestWave(int wave)
     {
+        if (gameEnded) return;
+
         if (wave > BestWave)
         {
             BestWave = wave;
@@ -72,6 +73,7 @@ public class ScoreManager : MonoBehaviour
 
         gameEnded = true;
 
+        // Simpan Best Score
         if (score > bestScore)
         {
             bestScore = score;
@@ -80,6 +82,7 @@ public class ScoreManager : MonoBehaviour
             PlayerPrefs.Save();
         }
 
+        // Tampilkan hasil score
         GameOverInt.text = score.ToString();
         YouWinInt.text = score.ToString();
 
@@ -90,8 +93,10 @@ public class ScoreManager : MonoBehaviour
         GameOverBestScore.text = resultText;
         YouWinBestScore.text = resultText;
 
-        gameplayScoreUI.SetActive(false);
+        // Matikan seluruh UI gameplay
+        gameplayUI.SetActive(false);
 
+        // Tampilkan panel hasil
         if (win)
         {
             YouWinPanel.SetActive(true);

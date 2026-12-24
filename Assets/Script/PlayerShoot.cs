@@ -7,7 +7,7 @@ public class PlayerShoot : MonoBehaviour
     public GameObject LaserPrefab;
 
     public float firerate = 0.1f;
-    private float baseFireRate = 0.1f;
+    private float baseFireRate = 0.2f;
     private float nextFireTime;
 
     [Header("Damage")]
@@ -63,9 +63,11 @@ public class PlayerShoot : MonoBehaviour
     }
 
     public void UpdateFireRate()
-    {
-        int level = upgradeManager.GetUpgradeLevel(fireRateUpgrade);
+{
+    int level = upgradeManager.GetUpgradeLevel(fireRateUpgrade);
 
-        firerate = baseFireRate / (1f + 0.02f * level);
-    }
+    firerate = baseFireRate / (1f + 0.02f * level);
+
+    Debug.Log($"Fire Rate Level: {level} | Interval: {firerate}");
+}
 }
