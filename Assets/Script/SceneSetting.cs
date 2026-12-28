@@ -6,14 +6,10 @@ public class SceneSetting : MonoBehaviour
 {
     public void RestartGameGame()
     {
-        Debug.Log("Restart Game: Memuat ulang scene...");
+
         Time.timeScale = 1f;
 
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().buildIndex
-        );
-
-        Debug.Log("Restart berhasil dipanggil. Upgrade akan reset.");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void BackMenu()

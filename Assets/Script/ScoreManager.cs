@@ -4,7 +4,6 @@ using TMPro;
 public class ScoreManager : MonoBehaviour
 {
     public static ScoreManager instance;
-
     [Header("Gameplay Score")]
     public TMP_Text ScoreText;
     public TMP_Text GameplayInt;
