@@ -14,4 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   upgradeName: INVINCIBILITY
   cardImage: {fileID: -1064996315288016839, guid: 047784a818d7dcb4caac05ce10c3c03b, type: 3}
+  icon: {fileID: -1064996315288016839, guid: 047784a818d7dcb4caac05ce10c3c03b, type: 3}
+  description: "Kebal terhadap damage selama \nbeberapa detik saat terkena serangan."
   maxLevel: 10

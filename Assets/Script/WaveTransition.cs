@@ -31,33 +31,34 @@ public class WaveTransition : MonoBehaviour
     {
         waveInfoText.text = "Wave " + nextWave + " in...";
 
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.PlayWaveComplete();
+        }
+
         waveInfoText.gameObject.SetActive(true);
         countdownText.gameObject.SetActive(true);
 
-        // Teks Wave turun
         yield return StartCoroutine(
             MoveText(hiddenPosition, centerPosition)
         );
 
-        // Countdown
         for (int i = countdownDuration; i >= 0; i--)
         {
             countdownText.text = i.ToString();
+
             if (i > 0)
             {
                 yield return new WaitForSecondsRealtime(1f);
-            }   
+            }
         }
 
-        // Teks Wave naik
         yield return StartCoroutine(
             MoveText(centerPosition, hiddenPosition)
         );
 
         waveInfoText.gameObject.SetActive(false);
         countdownText.gameObject.SetActive(false);
-        Debug.Log("Wave berikutnya: " + nextWave);
-        Debug.Log("Wave text: " + waveInfoText.text);
     }
 
     IEnumerator MoveText(Vector2 start, Vector2 end)

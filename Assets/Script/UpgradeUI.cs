@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
@@ -16,6 +17,8 @@ public class UpgradeUI : MonoBehaviour
     {
         public Button button;
         public Image cardImage;
+        public TMP_Text titleText;
+        public TMP_Text descriptionText;
         public TMP_Text levelText;
     }
 
@@ -34,6 +37,8 @@ public class UpgradeUI : MonoBehaviour
             return;
         }
 
+        upgradeManager.HideGameplayUI();
+
         upgradePanel.SetActive(true);
         Time.timeScale = 0f;
 
@@ -48,31 +53,31 @@ public class UpgradeUI : MonoBehaviour
             UpgradeData upgrade = currentUpgrades[i];
 
             cards[i].button.gameObject.SetActive(true);
-            cards[i].cardImage.sprite = upgrade.cardImage;
 
-            int currentLevel = upgradeManager.GetUpgradeLevel(upgrade);
+            if (cards[i].cardImage != null)
+            {
+                cards[i].cardImage.sprite = upgrade.cardImage;
+                cards[i].cardImage.preserveAspect = true;
+            }
 
-            // Atur tulisan level
+            if (cards[i].titleText != null)
+                cards[i].titleText.text = upgrade.upgradeName;
+
+            if (cards[i].descriptionText != null)
+                cards[i].descriptionText.text = upgrade.description;
+
+            int currentLevel =
+                upgradeManager.GetUpgradeLevel(upgrade);
+
             if (cards[i].levelText != null)
             {
-                cards[i].levelText.gameObject.SetActive(true);
-
                 cards[i].levelText.text =
                     $"Lvl {currentLevel} → {currentLevel + 1}";
-
-                Debug.Log(
-                    $"Card {i} | Level {currentLevel} → {currentLevel + 1}"
-                );
-            }
-            else
-            {
-                Debug.LogError($"Level Text pada Card {i} belum diisi!");
             }
 
             int index = i;
 
             cards[i].button.onClick.RemoveAllListeners();
-
             cards[i].button.onClick.AddListener(
                 () => SelectUpgrade(index)
             );
@@ -84,18 +89,22 @@ public class UpgradeUI : MonoBehaviour
         if (currentUpgrades == null ||
             index < 0 ||
             index >= currentUpgrades.Count)
-        {
             return;
-        }
+
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlayUpgradeSelected();
 
         UpgradeData selected = currentUpgrades[index];
 
         upgradeManager.levelUp(selected);
 
         Debug.Log("Upgrade dipilih: " + selected.upgradeName);
-        Debug.Log("Level: " + upgradeManager.GetUpgradeLevel(selected));
+        Debug.Log(
+            "Level: " + upgradeManager.GetUpgradeLevel(selected)
+        );
 
-        PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
+        PlayerMovement player =
+            FindAnyObjectByType<PlayerMovement>();
 
         if (player != null)
         {
@@ -103,7 +112,8 @@ public class UpgradeUI : MonoBehaviour
             player.UpdateInvincibility();
         }
 
-        PlayerShoot shooter = FindAnyObjectByType<PlayerShoot>();
+        PlayerShoot shooter =
+            FindAnyObjectByType<PlayerShoot>();
 
         if (shooter != null)
         {
@@ -112,6 +122,9 @@ public class UpgradeUI : MonoBehaviour
         }
 
         upgradePanel.SetActive(false);
+
+        upgradeManager.ShowGameplayUI();
+
         Time.timeScale = 1f;
     }
 }

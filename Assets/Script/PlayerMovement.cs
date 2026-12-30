@@ -1,8 +1,11 @@
+
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class PlayerMovement : MonoBehaviour
 {
+    private GameShake gameShake;
     [Header("Movement")]
     public float moveSpeed = 5f;
     private float baseMoveSpeed = 5f;
@@ -33,6 +36,11 @@ public class PlayerMovement : MonoBehaviour
     private float blinkTimer;
     private bool spriteVisible = true;
 
+    [Header("Hit Flash")]
+    public float flashDuration = 0.2f;
+    private MaterialPropertyBlock flashBlock;
+    private Coroutine flashCoroutine;
+
     [Header("Health")]
     public TMP_Text HealthText;
     public int maxHealth = 200;
@@ -54,8 +62,11 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
+        gameShake = Camera.main.GetComponent<GameShake>();
         rb = GetComponent<Rigidbody2D>();
         playerSprite = GetComponent<SpriteRenderer>();
+
+        flashBlock = new MaterialPropertyBlock();
 
         shieldAnimator = shieldObject.GetComponent<Animator>();
         shieldSprite = shieldObject.GetComponent<SpriteRenderer>();
@@ -101,14 +112,12 @@ public class PlayerMovement : MonoBehaviour
     {
         if (isDead) return;
 
-        // Sedang dalam efek kebal
         if (isInvincible)
         {
             Debug.Log("Player kebal! Damage diabaikan.");
             return;
         }
 
-        // Kebal siap digunakan setelah upgrade diperoleh
         if (hasInvincibilityUpgrade && cooldownTimer <= 0f)
         {
             ActivateInvincibility();
@@ -116,7 +125,6 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        // Damage normal dengan pengurangan Armor
         int level = upgradeManager.GetUpgradeLevel(armorUpgrade);
 
         float reduction = level * 0.01f;
@@ -128,6 +136,19 @@ public class PlayerMovement : MonoBehaviour
 
         currentHealth = Mathf.Max(0, currentHealth - finalDamage);
         HealthText.text = currentHealth + " HP";
+        if (gameShake != null)
+        {
+            gameShake.Shake();
+        }
+
+        // HIT FLASH
+        if (currentHealth > 0)
+        {
+            if (flashCoroutine != null)
+                StopCoroutine(flashCoroutine);
+
+            flashCoroutine = StartCoroutine(HitFlash());
+        }
 
         Debug.Log($"Armor Level: {level}");
         Debug.Log($"Damage Awal: {damage}");
@@ -140,6 +161,22 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    // HIT FLASH SHADER
+    IEnumerator HitFlash()
+    {
+        playerSprite.GetPropertyBlock(flashBlock);
+
+        flashBlock.SetFloat("_flashamount", 1f);
+        playerSprite.SetPropertyBlock(flashBlock);
+
+        yield return new WaitForSeconds(flashDuration);
+
+        flashBlock.SetFloat("_flashamount", 0f);
+        playerSprite.SetPropertyBlock(flashBlock);
+
+        flashCoroutine = null;
+    }
+
     // INVINCIBILITY UPGRADE
     public void UpdateInvincibility()
     {
@@ -150,7 +187,6 @@ public class PlayerMovement : MonoBehaviour
         baseInvincibleDuration = 1.5f + (level * 0.5f);
         baseCooldown = Mathf.Max(1f, 30f - (level * 0.5f));
 
-        // Shield hanya menyala jika tidak sedang cooldown
         shieldObject.SetActive(
             hasInvincibilityUpgrade &&
             !isInvincible &&
@@ -188,7 +224,6 @@ public class PlayerMovement : MonoBehaviour
     {
         if (!hasInvincibilityUpgrade) return;
 
-        // Menghitung durasi kebal
         if (isInvincible)
         {
             invincibleTimer -= Time.deltaTime;
@@ -198,7 +233,6 @@ public class PlayerMovement : MonoBehaviour
                 isInvincible = false;
                 cooldownTimer = baseCooldown;
 
-                // Shield mati selama cooldown
                 shieldObject.SetActive(false);
 
                 ResetBlink();
@@ -206,7 +240,6 @@ public class PlayerMovement : MonoBehaviour
                 Debug.Log("Invincibility selesai. Cooldown dimulai.");
             }
         }
-        // Menghitung cooldown
         else if (cooldownTimer > 0f)
         {
             cooldownTimer -= Time.deltaTime;
@@ -215,7 +248,6 @@ public class PlayerMovement : MonoBehaviour
             {
                 cooldownTimer = 0f;
 
-                // Shield menyala kembali setelah cooldown
                 shieldObject.SetActive(true);
                 shieldAnimator.Play("IdleShield", 0, 0f);
 

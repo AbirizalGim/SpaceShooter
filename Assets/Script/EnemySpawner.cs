@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -24,7 +25,7 @@ public class EnemySpawner : MonoBehaviour
     public float spawnDelay = 1f;
     public float pathGroupDelay = 5f;
 
-    private int currentWave = 6;
+    private int currentWave = 3;
     private int aliveEnemies;
 
     void Start()
@@ -40,7 +41,8 @@ public class EnemySpawner : MonoBehaviour
 
             waveText.text = "Wave: " + currentWave;
 
-            PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
+            PlayerMovement player =
+                FindAnyObjectByType<PlayerMovement>();
 
             if (currentWave > 1 && player != null)
                 player.AddHealthPerWave();
@@ -50,10 +52,15 @@ public class EnemySpawner : MonoBehaviour
 
             int enemyCount;
 
-            if (currentWave <= 5)
-                enemyCount = Random.Range(3, 6);
+            if (currentWave <= 3)
+                enemyCount = Random.Range(3, 5);
+            else if (currentWave <= 8)
+                enemyCount = Random.Range(5, 8);
             else
-                enemyCount = Random.Range(6, 11);
+                enemyCount = Random.Range(7, 11);
+
+            List<int> composition =
+                GenerateEnemyComposition(enemyCount);
 
             int pathGroupCount = 1;
 
@@ -63,7 +70,8 @@ public class EnemySpawner : MonoBehaviour
                 pathGroupCount = 2;
 
             pathGroupCount = Mathf.Min(
-                pathGroupCount, pathPrefabs.Length
+                pathGroupCount,
+                pathPrefabs.Length
             );
 
             List<int> availablePaths = new List<int>();
@@ -76,14 +84,18 @@ public class EnemySpawner : MonoBehaviour
             for (int group = 0; group < pathGroupCount; group++)
             {
                 int randomIndex = Random.Range(
-                    0, availablePaths.Count
+                    0,
+                    availablePaths.Count
                 );
 
                 int selectedPath = availablePaths[randomIndex];
 
-                Debug.Log($"Wave {currentWave} | Grup Path {group + 1} | Path: {pathPrefabs[selectedPath].name}");
-
                 availablePaths.RemoveAt(randomIndex);
+
+                Debug.Log(
+                    $"Wave {currentWave} | Grup Path {group + 1} | " +
+                    $"{pathPrefabs[selectedPath].name}"
+                );
 
                 int enemiesInGroup = Mathf.CeilToInt(
                     (enemyCount - spawnedCount) /
@@ -92,29 +104,10 @@ public class EnemySpawner : MonoBehaviour
 
                 for (int i = 0; i < enemiesInGroup; i++)
                 {
-                    int randomEnemy;
-
-                    if (currentWave < 3)
-                    {
-                        randomEnemy = 0;
-                    }
-                    else if (currentWave < 6)
-                    {
-                        if (spawnedCount == 0)
-                            randomEnemy = 0;
-                        else if (spawnedCount == 1)
-                            randomEnemy = 1;
-                        else
-                            randomEnemy = Random.Range(0, 2);
-                    }
-                    else
-                    {
-                        randomEnemy = Random.Range(
-                            1, enemyPrefab.Length
-                        );
-                    }
-
-                    SpawnEnemy(randomEnemy, selectedPath);
+                    SpawnEnemy(
+                        composition[spawnedCount],
+                        selectedPath
+                    );
 
                     spawnedCount++;
 
@@ -140,6 +133,82 @@ public class EnemySpawner : MonoBehaviour
                 waveTransition.PlayTransition(currentWave + 1)
             );
         }
+    }
+
+    List<int> GenerateEnemyComposition(int enemyCount)
+    {
+        List<int> availableEnemies = new List<int>();
+
+        if (currentWave <= 3)
+        {
+            availableEnemies.Add(0); // Drone
+        }
+        else if (currentWave <= 5)
+        {
+            availableEnemies.Add(0); // Drone
+            availableEnemies.Add(1); // Shooter
+        }
+        else if (currentWave <= 8)
+        {
+            availableEnemies.Add(1); // Shooter
+            availableEnemies.Add(2); // Red
+        }
+        else if (currentWave <= 11)
+        {
+            availableEnemies.Add(2); // Red
+            availableEnemies.Add(3); // Yellow
+        }
+        else if (currentWave <= 15)
+        {
+            availableEnemies.Add(3); // Yellow
+            availableEnemies.Add(4); // Purple
+            availableEnemies.Add(0); // Drone
+        }
+        else
+        {
+            availableEnemies.Add(1); // Shooter
+            availableEnemies.Add(2); // Red
+            availableEnemies.Add(3); // Yellow
+            availableEnemies.Add(4); // Purple
+        }
+
+        List<int> composition = new List<int>();
+
+        for (int i = 0; i < enemyCount; i++)
+        {
+            int randomIndex = Random.Range(
+                0,
+                availableEnemies.Count
+            );
+
+            composition.Add(availableEnemies[randomIndex]);
+        }
+
+        // Acak urutan enemy
+        for (int i = 0; i < composition.Count; i++)
+        {
+            int randomIndex = Random.Range(
+                i,
+                composition.Count
+            );
+
+            int temp = composition[i];
+            composition[i] = composition[randomIndex];
+            composition[randomIndex] = temp;
+        }
+
+        string result = "";
+
+        foreach (int index in composition)
+        {
+            result += enemyPrefab[index].name + ", ";
+        }
+
+        Debug.Log(
+            $"Wave {currentWave} | Total: {enemyCount} | Komposisi: {result}"
+        );
+
+        return composition;
     }
 
     void SpawnEnemy(int randomEnemy, int selectedPath)

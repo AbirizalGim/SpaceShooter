@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   InitValue: 230
   HealthEnemy: 0
-  EnemyDamage: 20
+  EnemyDamage: 40
   SkorValue: 35

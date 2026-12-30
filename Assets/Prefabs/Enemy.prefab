@@ -63,7 +63,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: a9e94f7b30417e94ca0ed24526bee39b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -109,12 +109,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   Data1: {fileID: 11400000, guid: 834e74c1af8166649bcda44121035d0a, type: 2}
+  difficultConfig: {fileID: 0}
   moveSpeedEnemy: 4
+  pathPoints:
+  - {fileID: 0}
+  pathObject: {fileID: 0}
   DeathExplosionPrefab: {fileID: 1145357144478233359, guid: 28e55a1a83a6c884a85fd9e72a81e1e9, type: 3}
   currentHealth: 0
   currentWave: 0
-  pathPoints:
-  - {fileID: 0}
+  flashDuration: 0.2
 --- !u!114 &487354151973654245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127,9 +130,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5053f75e9580084db2ac30b3841bfd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShoot
-  firerate: 1.3
+  firerate: 2
   LaserPrefab: {fileID: 6074725506339760496, guid: a2cdea93ddd26f3499bd0ccfe8cc2c1f, type: 3}
   firePoint: {fileID: 8986093273627536867}
+  laserPool: {fileID: 0}
 --- !u!50 &2099370625146019854
 Rigidbody2D:
   serializedVersion: 5
@@ -215,8 +219,8 @@ Transform:
   m_GameObject: {fileID: 5756437114643222355}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 1, w: 0}
-  m_LocalPosition: {x: -1.755, y: 0.138, z: 0}
-  m_LocalScale: {x: 1.6958324, y: 1.6958324, z: 1.6958324}
+  m_LocalPosition: {x: -2.248, y: 0.348, z: 0}
+  m_LocalScale: {x: 1.3430992, y: 1.5308309, z: 1.6958324}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8591234114547467439}
@@ -247,7 +251,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: a9e94f7b30417e94ca0ed24526bee39b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -270,7 +274,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 6738733967352536134, guid: 7d2deced1f0c1314f86e23d28584bcd1, type: 3}
+  m_Sprite: {fileID: 6358040702757662528, guid: ccce8ca29c31a284e98a0a5c040a4112, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

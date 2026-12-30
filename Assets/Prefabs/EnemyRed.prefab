@@ -94,7 +94,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 123510ae476ed6f4aa9a5d39b40763b0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -166,9 +166,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5053f75e9580084db2ac30b3841bfd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShoot
-  firerate: 1
+  firerate: 1.5
   LaserPrefab: {fileID: 6074725506339760496, guid: d747705564d51324b8320518d4864e16, type: 3}
   firePoint: {fileID: 7780251327036266775}
+  laserPool: {fileID: 0}
 --- !u!114 &7263125499059109167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -182,11 +183,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   Data1: {fileID: 11400000, guid: 7584b4b1924f67e44a9194c4d271228f, type: 2}
+  difficultConfig: {fileID: 0}
   moveSpeedEnemy: 4
+  pathPoints: []
+  pathObject: {fileID: 0}
   DeathExplosionPrefab: {fileID: 1145357144478233359, guid: 28e55a1a83a6c884a85fd9e72a81e1e9, type: 3}
   currentHealth: 0
   currentWave: 0
-  pathPoints: []
+  flashDuration: 0.2
 --- !u!1 &6554057649259350420
 GameObject:
   m_ObjectHideFlags: 0
@@ -214,8 +218,8 @@ Transform:
   m_GameObject: {fileID: 6554057649259350420}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 1, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.303, y: -0.213, z: 0}
+  m_LocalScale: {x: 0.773, y: 0.846, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4344763956073128865}
@@ -246,7 +250,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 123510ae476ed6f4aa9a5d39b40763b0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -269,7 +273,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 5991683537479436764, guid: c8ad2ef605e39b549ab7b0ca33c361eb, type: 3}
+  m_Sprite: {fileID: 6286595657586805340, guid: 06af068aeda61af4f9a504e67a0e6a17, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

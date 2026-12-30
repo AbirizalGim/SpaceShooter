@@ -178,7 +178,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 4de90ad9c985c7043a9031192c40d176, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -201,12 +201,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 508817243638255489, guid: 894abfb3a7a16c4458e07fca15838762, type: 3}
+  m_Sprite: {fileID: -2311659948842064771, guid: e7001541650065f4f9ed5542b8e5c56e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.88, y: 2.85}
+  m_Size: {x: 2.32, y: 2.45}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -250,7 +250,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 2.32, y: 2.45}
-    newSize: {x: 2.88, y: 2.85}
+    newSize: {x: 2.32, y: 2.45}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -315,11 +315,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22c7bf6f0b7465840b29f20bc905b6f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  shieldObject: {fileID: 4176525606292427288}
   moveSpeed: 5
   movementUpgrade: {fileID: 0}
   upgradeManager: {fileID: 0}
   armorUpgrade: {fileID: 0}
+  invincibilityUpgrade: {fileID: 0}
+  shieldObject: {fileID: 4176525606292427288}
+  baseInvincibleDuration: 1.5
+  baseCooldown: 30
+  blinkInterval: 0.1
+  flashDuration: 0.2
   HealthText: {fileID: 0}
   maxHealth: 200
   DeathExplosionPrefab: {fileID: 1145357144478233359, guid: 28e55a1a83a6c884a85fd9e72a81e1e9, type: 3}

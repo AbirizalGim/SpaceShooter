@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class EnemyStats : MonoBehaviour
@@ -17,59 +18,32 @@ public class EnemyStats : MonoBehaviour
     public GameObject DeathExplosionPrefab;
 
     [Header("Health")]
-    [SerializeField] private int currentHealth;
+    [SerializeField] public float currentHealth;
     public int currentWave;
+
+    [Header("Hit Flash")]
+    public float flashDuration = 0.2f;
 
     private Rigidbody2D rb;
     private EnemySpawner spawner;
 
+    private SpriteRenderer[] spriteRenderers;
+    private Coroutine flashCoroutine;
+
     private int targetPoint = 0;
     private int direction = 1;
-    private bool isDead;
+    private bool isDead = false;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-    }
 
-    public void Initialize(int wave, EnemySpawner owner)
-    {
-        spawner = owner;
-        currentWave = wave;
+        spriteRenderers = GetComponentsInChildren<SpriteRenderer>();
 
-        if (difficultConfig == null || Data1 == null)
+        foreach (SpriteRenderer sr in spriteRenderers)
         {
-            Debug.LogError("DifficultyConfig atau Data1 belum diatur!");
-            return;
-        }
-
-        currentHealth = difficultConfig.CalculateHP(
-            GetInitVal(), currentWave
-        );
-    }
-
-    int GetInitVal()
-    {
-        switch (Data1.name)
-        {
-            case "Drone":
-                return difficultConfig.DroneInitVal;
-
-            case "Shooter":
-                return difficultConfig.ShooterInitVal;
-
-            case "Enemy1":
-                return difficultConfig.EnemyRedInitVal;
-
-            case "Enemy2":
-                return difficultConfig.EnemyInitVal;
-
-            case "Enemy3":
-                return difficultConfig.EnemyPurpleInitVal;
-
-            default:
-                Debug.LogError("Enemy tidak terdaftar: " + Data1.name);
-                return 0;
+            Debug.Log("Renderer: " + sr.gameObject.name +
+                      " | Material: " + sr.sharedMaterial.name);
         }
     }
 
@@ -80,43 +54,85 @@ public class EnemyStats : MonoBehaviour
 
     void EnemyMovement()
     {
-        if (isDead || rb == null) return;
-        if (pathPoints == null || pathPoints.Length < 2) return;
+        if (isDead || pathPoints == null || pathPoints.Length == 0)
+            return;
 
-        Vector2 target = pathPoints[targetPoint].position;
+        Transform target = pathPoints[targetPoint];
 
         Vector2 newPosition = Vector2.MoveTowards(
             rb.position,
-            target,
+            target.position,
             moveSpeedEnemy * Time.fixedDeltaTime
         );
 
         rb.MovePosition(newPosition);
 
-        if (Vector2.Distance(newPosition, target) <= 0.05f)
+        if (Vector2.Distance(rb.position, target.position) < 0.1f)
         {
-            if (targetPoint >= pathPoints.Length - 1)
-                direction = -1;
-            else if (targetPoint <= 0)
-                direction = 1;
-
             targetPoint += direction;
+
+            if (targetPoint >= pathPoints.Length)
+            {
+                direction = -1;
+                targetPoint = pathPoints.Length - 2;
+            }
+            else if (targetPoint < 0)
+            {
+                direction = 1;
+                targetPoint = 1;
+            }
         }
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(float damage)
     {
-        if (isDead) return;
+        if (isDead)
+            return;
 
         currentHealth -= damage;
 
         if (currentHealth <= 0)
+        {
             Die();
+            return;
+        }
+
+        if (flashCoroutine != null)
+            StopCoroutine(flashCoroutine);
+
+        flashCoroutine = StartCoroutine(HitFlash());
+
+        Debug.Log(Data1.name + " terkena damage: " + damage +
+                  " | HP tersisa: " + currentHealth);
+    }
+
+    IEnumerator HitFlash()
+    {
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+
+        foreach (SpriteRenderer sr in spriteRenderers)
+        {
+            sr.GetPropertyBlock(block);
+            block.SetFloat("_flashamount", 1f);
+            sr.SetPropertyBlock(block);
+        }
+
+        yield return new WaitForSeconds(flashDuration);
+
+        foreach (SpriteRenderer sr in spriteRenderers)
+        {
+            sr.GetPropertyBlock(block);
+            block.SetFloat("_flashamount", 0f);
+            sr.SetPropertyBlock(block);
+        }
+
+        flashCoroutine = null;
     }
 
     void Die()
     {
-        if (isDead) return;
+        if (isDead)
+            return;
 
         isDead = true;
 
@@ -132,12 +148,41 @@ public class EnemyStats : MonoBehaviour
             );
         }
 
-        if (ScoreManager.instance != null && Data1 != null)
+        if (Data1 != null && ScoreManager.instance != null)
+        {
             ScoreManager.instance.AddScore(Data1.SkorValue);
+        }
 
         if (pathObject != null)
             Destroy(pathObject);
 
         Destroy(gameObject);
+    }
+
+    public void Initialize(int wave, EnemySpawner owner)
+    {
+        currentWave = wave;
+        spawner = owner;
+
+        currentHealth = difficultConfig.CalculateHP(
+            GetInitVal(),
+            currentWave
+        );
+
+        Debug.Log(
+            Data1.name + " | Wave: " + currentWave +
+            " | HP: " + currentHealth
+        );
+    }
+
+    int GetInitVal()
+    {
+        if (Data1 == null)
+        {
+            Debug.LogError("Enemy Data belum diisi!");
+            return 100;
+        }
+
+        return Data1.InitValue;
     }
 }

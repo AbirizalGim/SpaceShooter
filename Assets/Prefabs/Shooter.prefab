@@ -95,7 +95,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 5fd6be21f018b59459b5bda572e9345d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -214,8 +214,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   Data1: {fileID: 11400000, guid: b53673a81c88eaa4bb02c874ef65a3a5, type: 2}
+  difficultConfig: {fileID: 0}
   moveSpeedEnemy: 4
-  DeathExplosionPrefab: {fileID: 1145357144478233359, guid: 28e55a1a83a6c884a85fd9e72a81e1e9, type: 3}
   pathPoints:
   - {fileID: 3831026268349939619, guid: 867b01c51c1b9d04d85328f96ce0e059, type: 3}
   - {fileID: 6293475424360497588, guid: c2d7db7da95800f49bc9564bc2a95986, type: 3}
@@ -223,7 +223,10 @@ MonoBehaviour:
   - {fileID: 5073654599020982905, guid: 570150a5dff2e6a499802d0716d45d2a, type: 3}
   - {fileID: 8775910323713647247, guid: 521a15918dafba6489a483da9acc71a2, type: 3}
   pathObject: {fileID: 0}
+  DeathExplosionPrefab: {fileID: 1145357144478233359, guid: 28e55a1a83a6c884a85fd9e72a81e1e9, type: 3}
+  currentHealth: 0
   currentWave: 0
+  flashDuration: 0.2
 --- !u!114 &2383685166250127647
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -298,7 +301,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 5fd6be21f018b59459b5bda572e9345d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -321,7 +324,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 128756053491197118, guid: c3a8040b6672e9747895dc5a690bfe26, type: 3}
+  m_Sprite: {fileID: -1340070296733551782, guid: 2f43ccd17408f8240ad8f40c73ff213b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

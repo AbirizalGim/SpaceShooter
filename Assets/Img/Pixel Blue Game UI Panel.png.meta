@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 894abfb3a7a16c4458e07fca15838762
+guid: 86eacbebdb90a9c40add565c6f7b6b69
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 508817243638255489
-    second: Ship_2_0
+      213: 1408438983948431466
+    second: Pixel Blue Game UI Panel_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Ship_2_0
+      name: Pixel Blue Game UI Panel_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 232
-        height: 245
+        width: 941
+        height: 1672
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 18fc6a6569eaf0700800000000000000
-      internalID: 508817243638255489
+      spriteID: a60fe0e2bc7cb8310800000000000000
+      internalID: 1408438983948431466
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Ship_2_0: 508817243638255489
+      Pixel Blue Game UI Panel_0: 1408438983948431466
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

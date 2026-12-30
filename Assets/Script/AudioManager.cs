@@ -50,8 +50,9 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(clip);
     }
 
-    public void PlayWaveComplete()
+   public void PlayWaveComplete()
     {
+        Debug.Log("SFX Wave Complete dipanggil");
         PlaySFX(waveComplete);
     }
 
