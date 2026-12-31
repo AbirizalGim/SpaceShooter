@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: MoveSpeed
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   upgradeName: MOVEMENT
-  cardImage: {fileID: 770914417887765665, guid: 3e8c7dc2181258b488b6b48a8f0a66d2, type: 3}
-  icon: {fileID: 770914417887765665, guid: 3e8c7dc2181258b488b6b48a8f0a66d2, type: 3}
+  icon: {fileID: -3527056022417232336, guid: aad6b07490478bf45816c5890ca51021, type: 3}
   description: Meningkatkan kecepatan gerak player sebesar 5% perlevel.
   maxLevel: 10

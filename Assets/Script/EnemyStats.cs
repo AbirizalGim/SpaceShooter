@@ -50,6 +50,9 @@ public class EnemyStats : MonoBehaviour
     void FixedUpdate()
     {
         EnemyMovement();
+        if (rb.position.x > 4.6246f)
+    {
+    }
     }
 
     void EnemyMovement()
@@ -102,8 +105,6 @@ public class EnemyStats : MonoBehaviour
 
         flashCoroutine = StartCoroutine(HitFlash());
 
-        Debug.Log(Data1.name + " terkena damage: " + damage +
-                  " | HP tersisa: " + currentHealth);
     }
 
     IEnumerator HitFlash()
@@ -169,20 +170,10 @@ public class EnemyStats : MonoBehaviour
             currentWave
         );
 
-        Debug.Log(
-            Data1.name + " | Wave: " + currentWave +
-            " | HP: " + currentHealth
-        );
     }
 
     int GetInitVal()
     {
-        if (Data1 == null)
-        {
-            Debug.LogError("Enemy Data belum diisi!");
-            return 100;
-        }
-
         return Data1.InitValue;
     }
 }

@@ -68,6 +68,5 @@ public class PlayerShoot : MonoBehaviour
 
     firerate = baseFireRate / (1f + 0.02f * level);
 
-    Debug.Log($"Fire Rate Level: {level} | Interval: {firerate}");
 }
 }

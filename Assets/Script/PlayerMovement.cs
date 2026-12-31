@@ -103,8 +103,6 @@ public class PlayerMovement : MonoBehaviour
         int level = upgradeManager.GetUpgradeLevel(movementUpgrade);
 
         moveSpeed = baseMoveSpeed * (1f + 0.05f * level);
-
-        Debug.Log($"Movement Level: {level} | Speed: {moveSpeed}");
     }
 
     // ARMOR DAN DAMAGE
@@ -114,15 +112,12 @@ public class PlayerMovement : MonoBehaviour
 
         if (isInvincible)
         {
-            Debug.Log("Player kebal! Damage diabaikan.");
             return;
         }
 
         if (hasInvincibilityUpgrade && cooldownTimer <= 0f)
         {
             ActivateInvincibility();
-            Debug.Log("Serangan memicu Invincibility!");
-            return;
         }
 
         int level = upgradeManager.GetUpgradeLevel(armorUpgrade);
@@ -149,10 +144,6 @@ public class PlayerMovement : MonoBehaviour
 
             flashCoroutine = StartCoroutine(HitFlash());
         }
-
-        Debug.Log($"Armor Level: {level}");
-        Debug.Log($"Damage Awal: {damage}");
-        Debug.Log($"Damage Akhir: {finalDamage}");
 
         if (currentHealth <= 0)
         {
@@ -197,12 +188,6 @@ public class PlayerMovement : MonoBehaviour
         {
             shieldAnimator.Play("IdleShield", 0, 0f);
         }
-
-        Debug.Log(
-            $"Invincibility Level: {level} | " +
-            $"Duration: {baseInvincibleDuration} | " +
-            $"Cooldown: {baseCooldown}"
-        );
     }
 
     // AKTIFKAN EFEK KEBAL
@@ -216,7 +201,6 @@ public class PlayerMovement : MonoBehaviour
 
         ResetBlink();
 
-        Debug.Log("INVINCIBILITY AKTIF");
     }
 
     // TIMER KEBAL DAN COOLDOWN
@@ -236,8 +220,6 @@ public class PlayerMovement : MonoBehaviour
                 shieldObject.SetActive(false);
 
                 ResetBlink();
-
-                Debug.Log("Invincibility selesai. Cooldown dimulai.");
             }
         }
         else if (cooldownTimer > 0f)
@@ -250,8 +232,6 @@ public class PlayerMovement : MonoBehaviour
 
                 shieldObject.SetActive(true);
                 shieldAnimator.Play("IdleShield", 0, 0f);
-
-                Debug.Log("Cooldown selesai. Shield siap digunakan.");
             }
         }
     }

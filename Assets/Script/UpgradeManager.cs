@@ -17,17 +17,26 @@ public class UpgradeManager : MonoBehaviour
     {
         foreach (UpgradeData upgrade in allUpgrade)
         {
-            upgradeLevels.Add(upgrade, 0);
+            if (upgrade != null && !upgradeLevels.ContainsKey(upgrade))
+            {
+                upgradeLevels.Add(upgrade, 0);
+            }
         }
     }
 
     public int GetUpgradeLevel(UpgradeData upgrade)
     {
+        if (upgrade == null || !upgradeLevels.ContainsKey(upgrade))
+            return 0;
+
         return upgradeLevels[upgrade];
     }
 
     public void levelUp(UpgradeData upgrade)
     {
+        if (upgrade == null || !upgradeLevels.ContainsKey(upgrade))
+            return;
+
         if (upgradeLevels[upgrade] >= upgrade.maxLevel)
             return;
 
@@ -40,8 +49,12 @@ public class UpgradeManager : MonoBehaviour
 
         foreach (UpgradeData upgrade in allUpgrade)
         {
-            if (upgradeLevels[upgrade] < upgrade.maxLevel)
+            if (upgrade != null &&
+                upgradeLevels.ContainsKey(upgrade) &&
+                upgradeLevels[upgrade] < upgrade.maxLevel)
+            {
                 available.Add(upgrade);
+            }
         }
 
         for (int i = 0; i < available.Count; i++)
@@ -60,7 +73,8 @@ public class UpgradeManager : MonoBehaviour
     {
         foreach (UpgradeData upgrade in allUpgrade)
         {
-            upgradeLevels[upgrade] = 0;
+            if (upgrade != null && upgradeLevels.ContainsKey(upgrade))
+                upgradeLevels[upgrade] = 0;
         }
 
         Debug.Log("Semua upgrade berhasil di-reset ke level 0.");

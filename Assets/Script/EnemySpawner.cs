@@ -25,7 +25,7 @@ public class EnemySpawner : MonoBehaviour
     public float spawnDelay = 1f;
     public float pathGroupDelay = 5f;
 
-    private int currentWave = 3;
+    private int currentWave = 0;
     private int aliveEnemies;
 
     void Start()
@@ -91,12 +91,6 @@ public class EnemySpawner : MonoBehaviour
                 int selectedPath = availablePaths[randomIndex];
 
                 availablePaths.RemoveAt(randomIndex);
-
-                Debug.Log(
-                    $"Wave {currentWave} | Grup Path {group + 1} | " +
-                    $"{pathPrefabs[selectedPath].name}"
-                );
-
                 int enemiesInGroup = Mathf.CeilToInt(
                     (enemyCount - spawnedCount) /
                     (float)(pathGroupCount - group)
@@ -204,9 +198,6 @@ public class EnemySpawner : MonoBehaviour
             result += enemyPrefab[index].name + ", ";
         }
 
-        Debug.Log(
-            $"Wave {currentWave} | Total: {enemyCount} | Komposisi: {result}"
-        );
 
         return composition;
     }

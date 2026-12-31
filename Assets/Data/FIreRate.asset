@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: FIreRate
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   upgradeName: FIRERATE
-  cardImage: {fileID: 4032903212002458609, guid: 3e8c7dc2181258b488b6b48a8f0a66d2, type: 3}
-  icon: {fileID: 4032903212002458609, guid: 3e8c7dc2181258b488b6b48a8f0a66d2, type: 3}
+  icon: {fileID: -1964690450239089126, guid: 6b2457a93ee859745a139fd1d947556f, type: 3}
   description: Meningkatkan firerate sebesar 2% perlevel
   maxLevel: 10

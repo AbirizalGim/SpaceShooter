@@ -16,7 +16,8 @@ public class UpgradeUI : MonoBehaviour
     public class UpgradeCard
     {
         public Button button;
-        public Image cardImage;
+        public Image backgroundImage;
+        public Image iconImage;
         public TMP_Text titleText;
         public TMP_Text descriptionText;
         public TMP_Text levelText;
@@ -25,15 +26,29 @@ public class UpgradeUI : MonoBehaviour
     [Header("Upgrade Cards")]
     public UpgradeCard[] cards;
 
+    [Header("Max Upgrade UI")]
+    public TMP_Text maxUpgradeText;
+    public Button closeButton;
+
     private List<UpgradeData> currentUpgrades;
+    private bool allUpgradeMaxed = false;
+
+    void Start()
+    {
+    }
 
     public void ShowUpgrades()
     {
+        // Jangan tampilkan panel lagi setelah semua upgrade maksimal.
+        if (allUpgradeMaxed)
+            return;
+
         currentUpgrades = upgradeManager.GetRandomUpgrades();
 
+        // Semua upgrade sudah maksimal.
         if (currentUpgrades.Count == 0)
         {
-            Debug.Log("Tidak ada upgrade tersedia.");
+            ShowMaxUpgradePanel();
             return;
         }
 
@@ -42,46 +57,94 @@ public class UpgradeUI : MonoBehaviour
         upgradePanel.SetActive(true);
         Time.timeScale = 0f;
 
+        if (maxUpgradeText != null)
+            maxUpgradeText.gameObject.SetActive(false);
+
+        if (closeButton != null)
+            closeButton.gameObject.SetActive(false);
+
         for (int i = 0; i < cards.Length; i++)
         {
+            UpgradeCard card = cards[i];
+
             if (i >= currentUpgrades.Count)
             {
-                cards[i].button.gameObject.SetActive(false);
+                card.button.gameObject.SetActive(false);
                 continue;
             }
 
             UpgradeData upgrade = currentUpgrades[i];
 
-            cards[i].button.gameObject.SetActive(true);
+            card.button.gameObject.SetActive(true);
 
-            if (cards[i].cardImage != null)
+            // ICON
+            if (card.iconImage != null)
             {
-                cards[i].cardImage.sprite = upgrade.cardImage;
-                cards[i].cardImage.preserveAspect = true;
+                card.iconImage.sprite = upgrade.icon;
+                card.iconImage.enabled = upgrade.icon != null;
+                card.iconImage.preserveAspect = true;
             }
 
-            if (cards[i].titleText != null)
-                cards[i].titleText.text = upgrade.upgradeName;
+            // TITLE
+            if (card.titleText != null)
+                card.titleText.text = upgrade.upgradeName;
 
-            if (cards[i].descriptionText != null)
-                cards[i].descriptionText.text = upgrade.description;
+            // DESCRIPTION
+            if (card.descriptionText != null)
+                card.descriptionText.text = upgrade.description;
 
+            // LEVEL
             int currentLevel =
                 upgradeManager.GetUpgradeLevel(upgrade);
 
-            if (cards[i].levelText != null)
+            if (card.levelText != null)
             {
-                cards[i].levelText.text =
+                card.levelText.text =
                     $"Lvl {currentLevel} → {currentLevel + 1}";
             }
 
             int index = i;
 
-            cards[i].button.onClick.RemoveAllListeners();
-            cards[i].button.onClick.AddListener(
+            card.button.onClick.RemoveAllListeners();
+            card.button.onClick.AddListener(
                 () => SelectUpgrade(index)
             );
         }
+    }
+
+    void ShowMaxUpgradePanel()
+    {
+        allUpgradeMaxed = true;
+
+        // Sembunyikan semua kartu.
+        foreach (UpgradeCard card in cards)
+        {
+            card.button.gameObject.SetActive(false);
+        }
+
+        // Tampilkan pesan.
+        if (maxUpgradeText != null)
+        {
+
+            maxUpgradeText.gameObject.SetActive(true);
+        }
+
+        // Tampilkan tombol Close.
+        if (closeButton != null)
+        {
+            closeButton.gameObject.SetActive(true);
+
+            closeButton.onClick.RemoveAllListeners();
+            closeButton.onClick.AddListener(
+                CloseMaxUpgradePanel
+            );
+        }
+
+        upgradeManager.HideGameplayUI();
+
+        upgradePanel.SetActive(true);
+        Time.timeScale = 0f;
+
     }
 
     public void SelectUpgrade(int index)
@@ -97,11 +160,6 @@ public class UpgradeUI : MonoBehaviour
         UpgradeData selected = currentUpgrades[index];
 
         upgradeManager.levelUp(selected);
-
-        Debug.Log("Upgrade dipilih: " + selected.upgradeName);
-        Debug.Log(
-            "Level: " + upgradeManager.GetUpgradeLevel(selected)
-        );
 
         PlayerMovement player =
             FindAnyObjectByType<PlayerMovement>();
@@ -126,5 +184,15 @@ public class UpgradeUI : MonoBehaviour
         upgradeManager.ShowGameplayUI();
 
         Time.timeScale = 1f;
+    }
+
+    public void CloseMaxUpgradePanel()
+    {
+        upgradePanel.SetActive(false);
+
+        upgradeManager.ShowGameplayUI();
+
+        Time.timeScale = 1f;
+
     }
 }
